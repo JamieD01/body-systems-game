@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="gd">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S1 Body Systems Review Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0e5e6f; --tint:#e9f3f4; --ink:#17282c; --mute:#5b6f74; --line:#d5e2e4; --bg:#f6f9f9;
+  --mv:#1f5fa8; --sp:#c0392b; --pr:#2e7d32; --ok:#2e7d32; --okbg:#e6f3e7; --no:#c0392b; --nobg:#fbeae8;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Lexend,system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--teal);color:#fff}
+.bar{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.bar h1{font-size:18px;font-weight:600;margin:0;flex:1;line-height:1.2}
+.bar h1 small{display:block;font-weight:400;font-size:12.5px;opacity:.85}
+.lang{display:flex;border:2px solid #fff;border-radius:999px;overflow:hidden;background:transparent;padding:0}
+.lang span{padding:6px 12px;font-size:14px;font-weight:500;color:#fff}
+.lang span.on{background:#fff;color:var(--teal);font-weight:600}
+main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+h2{font-size:20px;margin:22px 0 4px}
+.lead{color:var(--mute);margin:0 0 12px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tile{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:104px}
+.tile:hover,.tile:focus-visible{border-color:var(--teal);outline:none}
+.tile .n{font-size:12.5px;color:var(--teal);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.tile .t{font-weight:600;line-height:1.25}
+.tile .m{margin-top:auto;display:flex;align-items:center;justify-content:space-between;font-size:13.5px;color:var(--mute)}
+.stars{display:inline-flex;gap:2px}
+.stars svg{width:20px;height:20px;fill:#d5e2e4}
+.stars svg.on{fill:#e0a100}
+.stars.big svg{width:46px;height:46px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back{background:none;border:none;color:var(--teal);font-weight:600;padding:6px 0}
+.prog{flex:1;height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--teal);border-radius:9px;transition:width .25s}
+.count{font-size:14px;color:var(--mute);white-space:nowrap}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:18px}
+.q{font-size:19px;font-weight:600;margin:0 0 4px;line-height:1.35}
+.sub{display:inline-block;background:var(--tint);color:var(--teal);font-weight:600;font-size:19px;border-radius:10px;padding:8px 14px;margin:8px 0 2px}
+.hint{color:var(--mute);font-size:14.5px;margin:4px 0 0}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{background:#fff;border:2px solid var(--line);border-radius:12px;padding:13px 14px;text-align:left;font-weight:500;min-height:52px}
+.opt:not(:disabled):hover{border-color:var(--teal)}
+.opt.mv{border-color:var(--mv);color:var(--mv)} .opt.sp{border-color:var(--sp);color:var(--sp)} .opt.pr{border-color:var(--pr);color:var(--pr)}
+.opt.good{border-color:var(--ok);background:var(--okbg);color:var(--ink)}
+.opt.bad{border-color:var(--no);background:var(--nobg);color:var(--ink)}
+.opt:disabled{cursor:default;opacity:1}
+.opt:disabled:not(.good):not(.bad){opacity:.55}
+.fb{margin-top:14px;border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.fb.good{background:var(--okbg)} .fb.bad{background:var(--nobg)}
+.fb div{flex:1;min-width:180px}
+.fb b{display:block}
+.fb.good b{color:var(--ok)} .fb.bad b{color:var(--no)}
+.btn{background:var(--teal);color:#fff;border:none;border-radius:12px;padding:12px 20px;font-weight:600}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+.fig{position:relative;display:block;margin:14px auto 0;line-height:0}
+.fig img{width:100%;height:auto;display:block;border-radius:10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.small{max-width:230px}
+.dot{fill:#fff;stroke:var(--teal);stroke-width:4;cursor:pointer}
+.dot.good{fill:var(--ok);stroke:#fff}
+.dot.bad{fill:var(--no);stroke:#fff}
+.dot.ask{fill:#e0a100;stroke:#fff}
+.lead-line{stroke:var(--teal);stroke-width:2.5}
+.ab{position:absolute;top:2%;font-size:22px;font-weight:700;color:var(--teal);line-height:1;background:#fff;border-radius:8px;padding:4px 10px;border:2px solid var(--teal)}
+.sticky{position:sticky;top:var(--hh,58px);z-index:3;background:#fff;padding:6px 0 8px;margin:-6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;min-height:50px}
+.chips.ans{background:var(--tint);border-radius:12px;padding:10px;align-items:center}
+.chip{background:#fff;border:2px solid var(--teal);color:var(--teal);border-radius:999px;padding:9px 14px;font-weight:500}
+.chip .k{display:inline-block;background:var(--teal);color:#fff;border-radius:50%;width:22px;height:22px;line-height:22px;text-align:center;font-size:13px;margin-right:6px}
+.chip:disabled{cursor:default}
+.ph{color:var(--mute);font-size:14.5px}
+.row{display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap}
+input.num{font:inherit;font-size:22px;font-weight:600;width:120px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;text-align:center}
+input.num:focus{outline:none;border-color:var(--teal)}
+table.data{border-collapse:collapse;margin-top:12px;font-size:15.5px;width:100%}
+table.data th,table.data td{border:1.5px solid var(--line);padding:5px 10px;text-align:center}
+table.data th{background:var(--tint);font-weight:600}
+.graph{max-width:460px;margin:10px auto 0}
+.graph svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.graph text{font-family:Lexend,sans-serif;fill:var(--ink)}
+.result{text-align:center;padding:30px 18px}
+.result .big{font-size:44px;font-weight:700;color:var(--teal);margin:8px 0 0}
+.result p{margin:6px 0 18px;color:var(--mute)}
+.flip{width:100%;min-height:230px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.flip.back{background:var(--tint);border-color:var(--teal)}
+.flip .side{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:600}
+.flip .txt{font-size:21px;font-weight:600;line-height:1.35}
+.flip.back .txt{font-weight:500}
+.diagram img{max-width:100%;border-radius:12px;border:1.5px solid var(--line);margin-top:12px;background:#fff}
+.center{justify-content:center}
+@media (max-width:420px){.bar h1{font-size:16px}.bar h1 small{display:none}.lang span{padding:6px 9px;font-size:13px}.q{font-size:17.5px}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <h1 id="ttl"></h1>
+  <button class="lang" data-a="lang" aria-label="Gàidhlig / English"><span id="lgd">Gàidhlig</span><span id="len">English</span></button>
+</div></header>
+<main id="app"></main>
+
+<script>
+/* ---------- helpers ---------- */
+let LANG = 0; // 0 = Gàidhlig, 1 = English
+const L = x => Array.isArray(x) ? x[LANG] : x;
+const g = (gd, en) => [gd + ' (' + en + ')', en];           // Gaelic term with English gloss
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuffle(a).slice(0, n);
+const KEY = 'bodySystemsReview.v1';
+let SAVE = { lang: 0, best: {}, decks: {} };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) SAVE = Object.assign(SAVE, s); } catch (e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
+LANG = SAVE.lang ? 1 : 0;
+
+const UI = {
+  title: ['Siostaman na Bodhaige', 'Body Systems'], subtitle: ['Geama ath-sgrùdaidh · ÀS1 Saidheans', 'Review game · S1 Science'],
+  game: ['An Geama', 'The Game'], gameLead: ['Ochd cuairtean, deich ceistean anns gach tè. Feuch ri trì rionnagan fhaighinn anns gach cuairt.', 'Eight rounds, ten questions in each. Try to earn three stars in every round.'],
+  cards: ['Cairtean Ath-sgrùdaidh', 'Review Cards'], cardsLead: ['Leugh a’ cheist, smaoinich air an fhreagairt, agus tionndaidh a’ chairt.', 'Read the question, think of the answer, then flip the card.'],
+  round: ['Cuairt', 'Round'], best: ['Sgòr as fheàrr', 'Best score'], notyet: ['Cha do thòisich thu', 'Not started yet'],
+  back: ['‹ Air ais', '‹ Back'], next: ['Air adhart', 'Next'], check: ['Dearbh', 'Check'], finish: ['Crìochnaich', 'Finish'],
+  right: ['Ceart!', 'Correct!'], wrong: ['Chan eil buileach', 'Not quite'], answer: ['Am freagairt ceart: ', 'The correct answer: '],
+  again: ['Feuch a-rithist', 'Play again'], home: ['Dhachaigh', 'Home'], score: ['Do sgòr', 'Your score'],
+  r3: ['Sgoinneil! Tha seo agad.', 'Brilliant! You know this.'], r2: ['Glè mhath! Cha mhòr nach eil e agad.', 'Very good! Nearly there.'],
+  r1: ['Deagh oidhirp. Feuch na cairtean agus an uair sin feuch a-rithist.', 'Good try. Use the cards, then have another go.'], r0: ['Cùm ort! Thoir sùil air na cairtean an toiseach.', 'Keep going! Look at the cards first.'],
+  tapOrder: ['Tap orra anns an òrdugh cheart.', 'Tap them in the correct order.'], yourOrder: ['Nochdaidh an t-òrdugh agad an seo. Tap gus fear a thoirt air falbh.', 'Your order appears here. Tap one to remove it.'],
+  tapDot: ['Tap air an dotag cheart.', 'Tap the correct dot.'], whatIs: ['Dè th’ aig an dotag bhuidhe?', 'What is at the yellow dot?'],
+  find: ['Lorg: ', 'Find: '], cardsN: ['cairtean', 'cards'], done: ['Deiseil', 'Done'],
+  front: ['Ceist', 'Question'], backSide: ['Freagairt', 'Answer'], tapFlip: ['Tap gus tionndadh', 'Tap to flip'],
+  gotit: ['Tha e agam', 'Got it'], notyetCard: ['A-rithist', 'Again'], showD: ['Seall an diagram', 'Show the diagram'], hideD: ['Falaich an diagram', 'Hide the diagram'],
+  deckDone: ['Tha na cairtean uile agad!', 'You know all the cards!'], left: ['air fhàgail', 'left'],
+  graphHint: ['Tap anns gach colbh gus àirde a’ bhàr a shuidheachadh.', 'Tap in each column to set the height of the bar.'],
+  yes: ['Tha', 'Yes'], no: ['Chan eil', 'No'], T: ['Fìor', 'True'], F: ['Ceàrr', 'False'], of: ['de', 'of']
+};
+
+/* ---------- shared content ---------- */
+const ORG = {
+  brain: { n: g('eanchainn', 'brain'), x: 150, y: 55, job: ['a’ cumail smachd air a’ bhodhaig le bhith a’ cur theachdaireachdan', 'controls the body by sending messages'] },
+  trachea: { n: g('sgòrnan', 'trachea'), x: 150, y: 185 },
+  lungs: { n: g('sgamhanan', 'lungs'), x: 82, y: 375, job: ['a’ toirt a-steach ogsaidean agus a’ cur a-mach càrbon dà-ogsaid', 'take in oxygen and get rid of carbon dioxide'] },
+  ribcage: { n: g('cliabh', 'ribcage'), x: 52, y: 445, job: ['a’ dìon a’ chridhe agus nan sgamhan', 'protects the heart and lungs'] },
+  heart: { n: g('cridhe', 'heart'), x: 160, y: 410, job: ['a’ pùmpadh fuil tron bhodhaig', 'pumps blood around the body'] },
+  liver: { n: g('grùthan', 'liver'), x: 95, y: 505 },
+  stomach: { n: g('stamag', 'stomach'), x: 228, y: 488, job: ['a’ cnàmhadh biadh', 'digests food'] },
+  kidneys: { n: g('àirnean', 'kidneys'), x: 80, y: 592, job: ['a’ cumail smachd air an uiread de dh’uisge sa bhodhaig', 'control the amount of water in the body'] },
+  large: { n: g('caolan-mòr', 'large intestine'), x: 58, y: 645, job: ['a’ sùghadh uisge bho bhiadh', 'absorbs water from waste food'] },
+  small: { n: g('caolan-beag', 'small intestine'), x: 210, y: 620, job: ['a’ leigeil biadh cnàmhte a-steach dhan fhuil', 'passes digested food into the blood'] },
+  bladder: { n: g('aotroman', 'bladder'), x: 148, y: 742 }
+};
+const EXTRA_JOBS = [
+  { n: g('gàirdeanan', 'arms'), job: ['a’ leigeil leinn rudan a thogail agus a ghiùlan', 'let us lift and carry things'] },
+  { n: g('casan', 'legs'), job: ['a’ leigeil leinn seasamh agus coiseachd', 'let us stand and walk'] },
+  { n: g('òrganan gineadh', 'reproductive organs'), job: ['an sàs ann an gineadh (reproduction)', 'used in reproduction'] }
+];
+const BONE = {
+  skull: { x: 265, y: 55, f: 'pr', d: ['a’ dìon na h-eanchainn', 'protects the brain'] },
+  clavicle: { x: 335, y: 188, d: ['collarbone'] },
+  sternum: { x: 265, y: 255, f: 'pr', d: ['breastbone'] },
+  ribs: { x: 205, y: 285, f: 'pr' },
+  humerus: { x: 398, y: 300, f: 'mv', d: ['upper arm'] },
+  ulna: { x: 413, y: 455, dx: 372, dy: 488, f: 'mv' },
+  radius: { x: 443, y: 470, dx: 490, dy: 458, f: 'mv' },
+  vertebrae: { x: 265, y: 405, f: 'sp', d: ['backbone'] },
+  pelvis: { x: 210, y: 455, f: 'sp', d: ['hip bone'] },
+  femur: { x: 205, y: 640, f: 'sp', d: ['thigh bone'] },
+  tibia: { x: 212, y: 905, f: 'sp', d: ['shin bone'] },
+  fibula: { x: 335, y: 905, f: 'sp' }
+};
+Object.keys(BONE).forEach(k => BONE[k].n = k);
+const FIG = {
+  organs: { src: 'static/images/organs_unlabelled.png', w: 360, h: 750, r: 15, max: 330, pts: ORG },
+  skel: { src: 'static/images/skeleton_blank.png', w: 526, h: 1066, r: 19, max: 400, pts: BONE }
+};
+const FUNC = [{ t: g('gluasad', 'movement'), c: 'mv' }, { t: g('taic', 'support'), c: 'sp' }, { t: g('dìon', 'protection'), c: 'pr' }];
+const SYS = [
+  { n: g('siostam cnàmhaidh', 'digestive system'), o: ['stamag, caolan-beag, caolan-mòr', 'stomach, small intestine, large intestine'], j: ['a’ briseadh sìos biadh agus ga leigeil a-steach dhan fhuil', 'breaks down food and passes it into the blood'] },
+  { n: g('siostam analachaidh', 'respiratory system'), o: ['sgamhanan, sgòrnan, sgairt', 'lungs, trachea, diaphragm'], j: ['a’ toirt a-steach ogsaidean agus a’ cur a-mach càrbon dà-ogsaid', 'takes in oxygen and gets rid of carbon dioxide'] },
+  { n: g('siostam na fala', 'circulatory system'), o: ['cridhe, cuislean-fala', 'heart, blood vessels'], j: ['a’ giùlan fuil, ogsaidean agus biadh tron bhodhaig', 'carries blood, oxygen and food around the body'] },
+  { n: g('siostam nam fèithean', 'muscular system'), o: ['fèithean, faltagan', 'muscles, tendons'], j: ['a’ gluasad na bodhaige', 'moves the body'] },
+  { n: g('siostam a’ chnàmhlaich', 'skeletal system'), o: ['cnàmhan, uilt', 'bones, joints'], j: ['gluasad, taic agus dìon', 'movement, support and protection'] },
+  { n: g('siostam nearbhach', 'nervous system'), o: ['eanchainn, nearbhan', 'brain, nerves'], j: ['a’ cur theachdaireachdan tron bhodhaig', 'sends messages around the body'] }
+];
+
+/* ---------- item builders ---------- */
+// m(question, [correct, wrong, wrong...], extra)  – first option is always the correct one
+const m = (q, opts, x) => Object.assign({ t: 'mcq', q, opts, a: 0 }, x || {});
+// f(question, subject, options, correctIndex, extra) – fixed-order options (sorting bins, true/false)
+const f = (q, sub, opts, a, x) => Object.assign({ t: 'mcq', q, sub, opts, a, fixed: true }, x || {});
+const others = (list, me, key, n) => pick(list.filter(o => o !== me), n).map(o => o[key]);
+
+const C_CELL = g('cealla', 'cell'), C_TIS = g('maothran', 'tissue'), C_ORG = g('òrgan', 'organ'), C_SYS = g('siostam òrgain', 'organ system'), C_ISM = g('fàs-bheart', 'organism');
+const O2 = g('ogsaidean', 'oxygen'), CO2 = g('càrbon dà-ogsaid', 'carbon dioxide');
+const LIG = g('ceanglachan', 'ligament'), TEN = g('faltag', 'tendon'), CART = g('maoth-chnàimh', 'cartilage');
+const HINGE = g('alt lùdagach', 'hinge joint'), BALL = g('alt cuaich agus ubhail', 'ball and socket joint');
+const INH = ['Tarraing anail (inhalation)', 'Inhalation (breathing in)'], EXH = ['Leigeil anail (exhalation)', 'Exhalation (breathing out)'];
+
+const ROUNDS = [
+/* 1 */ { id: 'org', title: ['Òrdugh na bodhaige', 'How the body is organised'], build() {
+  const levels = [C_CELL, C_TIS, C_ORG, C_SYS];
+  const cls = (name, a) => f(['An e cealla, maothran, òrgan no siostam òrgain a th’ ann?', 'Is it a cell, a tissue, an organ or an organ system?'], name, levels, a);
+  const main = [
+    m(['Dè th’ ann am maothran (tissue)?', 'What is a tissue?'], [['Ceallan coltach a’ dèanamh an aon obair', 'Similar cells doing the same job'], ['Òrganan ag obair còmhla', 'Organs working together'], ['Beò-rud slàn', 'A whole living thing'], ['An t-aonad as lugha de bheatha', 'The smallest unit of life']]),
+    m(['Dè th’ ann an òrgan?', 'What is an organ?'], [['Maothranan ag obair còmhla', 'Tissues working together'], ['Aon chealla', 'A single cell'], ['Beò-rud slàn', 'A whole living thing'], ['Siostaman ag obair còmhla', 'Systems working together']]),
+    m(['Dè an t-aonad as lugha de bheatha?', 'What is the smallest unit of life?'], [C_CELL, C_TIS, C_ORG, C_ISM]),
+    m(['Bidh òrganan ag obair còmhla gus … a dhèanamh.', 'Organs work together to make…'], [C_SYS, C_TIS, C_CELL]),
+    m(['Dè am fear dhiubh seo a tha na òrgan?', 'Which of these is an organ?'], [g('cridhe', 'heart'), g('cealla fèithe', 'muscle cell'), g('siostam na fala', 'circulatory system'), g('maothran fèithe', 'muscle tissue')]),
+    m(['Dè am fear dhiubh seo a tha na fhàs-bheart (organism)?', 'Which of these is an organism?'], [g('cù', 'dog'), g('stamag', 'stomach'), g('sgamhan', 'lung'), C_CELL]),
+    m(['cealla fèithe → maothran fèithe → ? → siostam na fala. Dè tha a dhìth?', 'muscle cell → muscle tissue → ? → circulatory system. What is missing?'], [g('cridhe', 'heart'), g('stamag', 'stomach'), g('eanchainn', 'brain'), g('sgamhanan', 'lungs')]),
+    m(['Bidh ceallan aig a bheil obraichean coltach a’ tighinn còmhla gus … a dhèanamh.', 'Cells with similar jobs join together to make…'], [C_TIS, C_ORG, C_ISM])
+  ];
+  const cell = [
+    m(['Càite am faighear DNA ann an cealla?', 'Where in a cell is DNA found?'], [g('niuclas', 'nucleus'), g('meamran', 'cell membrane'), g('saidhteaplasm', 'cytoplasm')]),
+    m(['Dè am pàirt den chealla a tha a’ cumail smachd air dè thig a-steach agus a-mach?', 'Which part of the cell controls what goes in and out?'], [g('meamran', 'cell membrane'), g('niuclas', 'nucleus'), g('saidhteaplasm', 'cytoplasm')]),
+    m(['Dè an t-ainm a th’ air an t-silidh fhliuch far am bi iom-obrachaidhean a’ tachairt?', 'What is the watery jelly where reactions happen called?'], [g('saidhteaplasm', 'cytoplasm'), g('niuclas', 'nucleus'), g('meamran', 'cell membrane')])
+  ];
+  const classify = [cls(g('sgamhanan', 'lungs'), 2), cls(g('siostam analachaidh', 'respiratory system'), 3), cls(g('maothran fèithe', 'muscle tissue'), 1), cls(g('cealla fala', 'blood cell'), 0), cls(g('eanchainn', 'brain'), 2), cls(g('siostam a’ chnàmhlaich', 'skeletal system'), 3), cls(g('stamag', 'stomach'), 2)];
+  return [{ t: 'order', q: ['Cuir iad ann an òrdugh: am fear as lugha an toiseach.', 'Put these in order: smallest first.'], seq: [C_CELL, C_TIS, C_ORG, C_SYS, C_ISM] }]
+    .concat(shuffle(pick(main, 6).concat(pick(cell, 1), pick(classify, 2))));
+} },
+/* 2 */ { id: 'organs', title: ['Na prìomh òrganan', 'The main organs'], build() {
+  const withJob = Object.values(ORG).filter(o => o.job).concat(EXTRA_JOBS);
+  const ids = shuffle(Object.keys(ORG));
+  const spots = ids.slice(0, 4).map(id => ({ t: 'spot', fig: 'organs', target: id }));
+  const name = { t: 'name', fig: 'organs', target: ids[4] };
+  const js = pick(withJob, 4);
+  const jobs = js.map((o, i) => i < 2
+    ? m(['Dè an dreuchd a th’ aig a’ phàirt seo den bhodhaig?', 'What is the job of this part of the body?'], [o.job].concat(others(withJob, o, 'job', 3)), { sub: o.n })
+    : m(['Dè am pàirt den bhodhaig a nì seo?', 'Which part of the body does this?'], [o.n].concat(others(withJob, o, 'n', 3)), { sub: o.job }));
+  const where = [
+    m(['Dè an t-òrgan a tha eadar an dà sgamhan?', 'Which organ sits between the two lungs?'], [ORG.heart.n, ORG.stomach.n, ORG.liver.n, ORG.bladder.n]),
+    m(['Dè na h-òrganan a tha aig a’ chùl, fear air gach taobh?', 'Which organs are at the back, one on each side?'], [ORG.kidneys.n, ORG.lungs.n, ORG.small.n, ORG.brain.n]),
+    m(['Dè an t-òrgan a tha timcheall air a’ chaolan-bheag mar fhrèam?', 'Which organ goes round the small intestine like a frame?'], [ORG.large.n, ORG.stomach.n, ORG.kidneys.n, ORG.heart.n])
+  ];
+  return shuffle(spots.concat([name], jobs, pick(where, 1)));
+} },
+/* 3 */ { id: 'systems', title: ['Siostaman na bodhaige', 'Body systems'], build() {
+  const all = [];
+  SYS.forEach(s => {
+    all.push(m(['Dè an siostam anns a bheil na h-òrganan seo?', 'Which system has these organs?'], [s.n].concat(others(SYS, s, 'n', 3)), { sub: s.o }));
+    all.push(m(['Dè an siostam a nì seo?', 'Which system does this?'], [s.n].concat(others(SYS, s, 'n', 3)), { sub: s.j }));
+    all.push(m(['Dè an dreuchd a th’ aig an t-siostam seo?', 'What is the job of this system?'], [s.j].concat(others(SYS, s, 'j', 3)), { sub: s.n }));
+  });
+  return pick(all, 10);
+} },
+/* 4 */ { id: 'skeleton', title: ['An cnàmhlach', 'The skeleton'], build() {
+  const ids = shuffle(Object.keys(BONE));
+  const spots = ids.slice(0, 5).map(id => ({ t: 'spot', fig: 'skel', target: id }));
+  const name = { t: 'name', fig: 'skel', target: ids[5] };
+  const fq = ['Dè a’ phrìomh dhreuchd a th’ aig a’ chnàimh seo?', 'What is the main function of this bone?'];
+  const funcs = pick(Object.keys(BONE).filter(k => BONE[k].f), 2).map(k => f(fq, k, FUNC.map(x => x.t), FUNC.findIndex(x => x.c === BONE[k].f), { cls: FUNC.map(x => x.c) }));
+  const fx = { cls: FUNC.map(x => x.c) }, ft = FUNC.map(x => x.t);
+  const pool = [
+    m(['Dè tha an skull a’ dìon?', 'What does the skull protect?'], [g('an eanchainn', 'the brain'), g('an cridhe', 'the heart'), g('an stamag', 'the stomach'), g('na h-àirnean', 'the kidneys')]),
+    m(['Dè tha na ribs agus an sternum a’ dìon?', 'What do the ribs and sternum protect?'], [['an cridhe agus na sgamhanan', 'the heart and lungs'], ['an eanchainn', 'the brain'], ['an stamag agus na caolain', 'the stomach and intestines'], ['na h-àirnean', 'the kidneys']]),
+    m(['Dè na trì dreuchdan a th’ aig a’ chnàmhlach?', 'What are the three functions of the skeleton?'], [['gluasad, taic, dìon', 'movement, support, protection'], ['gluasad, cnàmhadh, dìon', 'movement, digestion, protection'], ['taic, analachadh, gluasad', 'support, breathing, movement'], ['dìon, taic, smaoineachadh', 'protection, support, thinking']]),
+    f(['Tha fèithean a’ ceangal ri cnàmhan agus gan slaodadh. Dè an dreuchd a tha seo?', 'Muscles attach to bones and pull them. Which function of the skeleton is this?'], null, ft, 0, fx),
+    f(['Tha an cnàmhlach a’ cumail suas na bodhaige agus a’ toirt cumadh dhi. Dè an dreuchd a tha seo?', 'The skeleton holds the body up and gives it its shape. Which function is this?'], null, ft, 1, fx),
+    m(['Dè an cnàmh as fhaide sa bhodhaig?', 'Which is the longest bone in the body?'], ['femur', 'humerus', 'tibia', 'sternum']),
+    m(['Cia mheud cnàmh a th’ aig inbheach?', 'How many bones does an adult have?'], ['206', '106', '26', '602']),
+    m(['Dè an cnàmh a th’ ann am pàirt àrd a’ ghàirdein (upper arm)?', 'Which bone is in the upper arm?'], ['humerus', 'femur', 'tibia', 'clavicle']),
+    m(['Dè an t-ainm saidheansail airson an shin bone?', 'What is the scientific name for the shin bone?'], ['tibia', 'fibula', 'femur', 'ulna']),
+    m(['Dè an t-ainm saidheansail airson a’ chnàimh-dhroma (backbone)?', 'What is the scientific name for the backbone?'], ['vertebrae', 'pelvis', 'sternum', 'ribs']),
+    m(['Dè an t-ainm saidheansail airson an collarbone?', 'What is the scientific name for the collarbone?'], ['clavicle', 'sternum', 'humerus', 'skull'])
+  ];
+  return shuffle(spots.concat([name], funcs, pick(pool, 2)));
+} },
+/* 5 */ { id: 'joints', title: ['Uilt, fèithean agus cnàmhan fallain', 'Joints, muscles and healthy bones'], build() {
+  const jq = ['Dè an seòrsa uilt a th’ ann?', 'What type of joint is it?'];
+  const js = [[g('glùn', 'knee'), 0], [g('uileann', 'elbow'), 0], [g('corragan', 'fingers'), 0], [g('gualainn', 'shoulder'), 1], [g('cruachann', 'hip'), 1]].map(j => f(jq, j[0], [HINGE, BALL], j[1]));
+  const one = ['Ann an aon dòigh: air ais ’s air adhart', 'In one direction: backwards and forwards'], all = ['Anns gach dòigh, agus ’s urrainn dha cuairteachadh', 'In all directions, and it can rotate'], none = ['Cha ghluais e idir', 'It does not move at all'];
+  const jm = [
+    m(['Ciamar a ghluaiseas alt lùdagach (hinge joint)?', 'How does a hinge joint move?'], [one, all, none]),
+    m(['Ciamar a ghluaiseas alt cuaich agus ubhail (ball and socket joint)?', 'How does a ball and socket joint move?'], [all, one, none]),
+    m(['Dè th’ ann an alt (joint)?', 'What is a joint?'], [['Far a bheil dà chnàmh no barrachd a’ coinneachadh', 'Where two or more bones meet'], ['Far a bheil fèith a’ ceangal ri cnàmh', 'Where a muscle joins a bone'], ['Cnàmh briste', 'A broken bone'], ['Seòrsa fèithe', 'A type of muscle']]),
+    m(['Dè an t-alt a ghluaiseas anns gach dòigh?', 'Which joint can move in all directions?'], [g('gualainn', 'shoulder'), g('glùn', 'knee'), g('uileann', 'elbow'), g('corragan', 'fingers')])
+  ];
+  const b2b = ['A’ ceangal cnàmh ri cnàmh aig alt', 'Joins bone to bone at a joint'], m2b = ['A’ ceangal fèith ri cnàmh', 'Joins muscle to bone'], rub = ['A’ stad nan cnàmhan bho bhith a’ suathadh ri chèile', 'Stops the bones rubbing together'], pump = ['A’ pùmpadh fuil', 'Pumps blood'];
+  const ligQ = m(['Dè an dreuchd a th’ aig ceanglachan (ligament)?', 'What is the function of a ligament?'], [b2b, m2b, rub, pump]);
+  const conn = [
+    m(['Dè an dreuchd a th’ aig faltag (tendon)?', 'What does a tendon do?'], [m2b, b2b, rub, pump]),
+    m(['Dè an dreuchd a th’ aig maoth-chnàimh (cartilage) aig alt?', 'What does cartilage do at a joint?'], [rub, b2b, m2b, pump]),
+    m(['Dè tha a’ ceangal fèith ri cnàmh?', 'What joins a muscle to a bone?'], [TEN, LIG, CART]),
+    m(['Dè tha a’ cumail nan cnàmhan còmhla aig alt?', 'What holds the bones together at a joint?'], [LIG, TEN, g('fèith', 'muscle')])
+  ];
+  const con = ['Giorrachadh (contract)', 'It contracts'], rel = ['Fuasgladh (relax)', 'It relaxes'];
+  const mus = [
+    m(['Dè thachras nuair a nì fèith giorrachadh (contract)?', 'What happens when a muscle contracts?'], [['Fàsaidh i nas giorra agus nas tighe', 'It gets shorter and fatter'], ['Fàsaidh i nas fhaide agus nas taine', 'It gets longer and thinner'], ['Putaidh i an cnàmh', 'It pushes the bone']]),
+    f(['Fìor no ceàrr?', 'True or false?'], ['’S urrainn do fhèithean putadh.', 'Muscles can push.'], [UI.T, UI.F], 1, { why: ['Chan urrainn do fhèithean ach slaodadh.', 'Muscles can only pull.'] }),
+    f(['Nuair a lùbas tu do ghàirdean, dè nì am bicep?', 'When you bend your arm, what does the bicep do?'], null, [con, rel], 0),
+    f(['Nuair a lùbas tu do ghàirdean, dè nì an tricep?', 'When you bend your arm, what does the tricep do?'], null, [con, rel], 1),
+    f(['Nuair a shìneas tu do ghàirdean a-mach dìreach, dè nì an tricep?', 'When you straighten your arm, what does the tricep do?'], null, [con, rel], 0),
+    m(['Carson a tha fèithean ag obair nan càraidean?', 'Why do muscles work in pairs?'], [['Oir chan urrainn dhaibh ach slaodadh', 'Because they can only pull'], ['Oir tha iad lag', 'Because they are weak'], ['Oir tha dà chnàmh sa ghàirdean', 'Because there are two bones in the arm']]),
+    m(['Airson gluasad, feumaidh fèith a bhith ceangailte ri…', 'To cause movement, a muscle must be attached to…'], [['dà chnàmh eadar-dhealaichte', 'two different bones'], ['aon chnàmh a-mhàin', 'one bone only'], ['fèith eile a-mhàin', 'another muscle only']])
+  ];
+  const fq = ['A bheil mòran cailcium (calcium) anns a’ bhiadh seo?', 'Is this food a good source of calcium?'];
+  const yes = [g('bainne', 'milk'), g('càise', 'cheese'), g('iogart', 'yoghurt'), g('bròcaili', 'broccoli'), g('sàrdainean', 'sardines')].map(x => f(fq, x, [UI.yes, UI.no], 0));
+  const no = [g('suiteis', 'sweets'), g('criospan', 'crisps'), g('silidh', 'jam')].map(x => f(fq, x, [UI.yes, UI.no], 1));
+  const misc = [
+    m(['Dè a dh’fheumas cnàmhan airson a bhith làidir agus fallain?', 'What do bones need to stay strong and healthy?'], [g('cailcium', 'calcium'), g('siùcar', 'sugar'), g('salann', 'salt'), CO2]),
+    m(['Dè th’ ann am fracture?', 'What is a fracture?'], [['Cnàmh briste', 'A broken bone'], ['Uilt ghoirt agus rag', 'Sore, stiff joints'], ['Cnàmhan lag a bhriseas gu furasta', 'Weak bones that break easily']]),
+    m(['Dè th’ ann an osteoporosis?', 'What is osteoporosis?'], [['Cnàmhan lag a bhriseas gu furasta', 'Weak bones that break easily'], ['Uilt ghoirt agus rag', 'Sore, stiff joints'], ['Cnàmh briste', 'A broken bone']]),
+    m(['Dè th’ ann an arthritis?', 'What is arthritis?'], [['Uilt ghoirt agus rag', 'Sore, stiff joints'], ['Cnàmh briste', 'A broken bone'], ['Cnàmhan lag a bhriseas gu furasta', 'Weak bones that break easily']])
+  ];
+  return shuffle(pick(js, 2).concat(pick(jm, 1), [ligQ], pick(conn, 1), pick(mus, 2), pick(yes, 1), pick(no, 1), pick(misc, 1)));
+} },
+/* 6 */ { id: 'resp', title: ['An siostam analachaidh', 'The respiratory system'], build() {
+  const TR = g('sgòrnan', 'trachea'), BR = g('pìoban', 'bronchi'), BRL = g('pìobagan', 'bronchioles'), AS = g('sacan-adhair', 'air sacs'), DI = g('sgairt', 'diaphragm');
+  const rings = m(['Dè tha timcheall an sgòrnain agus nam pìoban gus an cumail fosgailte?', 'What do the trachea and bronchi have to keep them open?'], [['Cearcallan maoth-chnàimh (rings of cartilage)', 'Rings of cartilage'], ['Cearcallan cnàimh (rings of bone)', 'Rings of bone'], g('Fèithean', 'muscles'), g('Ceanglachain', 'ligaments')]);
+  const pool = [
+    m(['Carson a tha cearcallan maoth-chnàimh air an sgòrnan?', 'Why does the trachea have rings of cartilage?'], [['Gus a chumail fosgailte fad na h-ùine', 'To keep it open at all times'], ['Gus an t-adhar a ghlanadh', 'To clean the air'], ['Gus ogsaidean a dhèanamh', 'To make oxygen']]),
+    m(['Dè th’ anns an sgairt (diaphragm)?', 'What is the diaphragm?'], [['Fèith fo na sgamhanan', 'A sheet of muscle under the lungs'], ['Pìob a tha a’ giùlan adhair', 'A tube that carries air'], ['Cnàmh sa bhroilleach', 'A bone in the chest'], ['Sac beag adhair', 'A tiny air sac']]),
+    m(['Dè a’ phìob a tha a’ ceangal d’ amhaich ri do sgamhanan?', 'Which tube connects your throat to your lungs?'], [TR, g('pìobag', 'bronchiole'), DI, g('cuisle-fala', 'blood vessel')]),
+    m(['Dè tha a’ dìon nan sgamhan?', 'What protects the lungs?'], [g('cliabh', 'ribcage'), DI, 'skull', 'pelvis']),
+    m(['Carson a dh’fheumas sinn anail a tharraing?', 'Why do we need to breathe?'], [['Tha ar ceallan feumach air ogsaidean, agus feumaidh iad cuidhteas fhaighinn de chàrbon dà-ogsaid', 'Our cells need oxygen and must get rid of carbon dioxide'], ['Tha ar ceallan feumach air càrbon dà-ogsaid', 'Our cells need carbon dioxide'], ['Gus biadh a chnàmhadh', 'To digest food']]),
+    m(['’S iad na sgamhanan na h-òrganan a th’ againn airson…', 'The lungs are our organs of…'], [g('mùthadh gasa', 'gas exchange'), g('cnàmhadh', 'digestion'), g('gluasad', 'movement'), g('taic', 'support')]),
+    m(['Dè na pìoban as lugha anns na sgamhanan?', 'Which are the smallest tubes in the lungs?'], [BRL, BR, TR]),
+    m(['Càite am bi mùthadh gasa (gas exchange) a’ tachairt?', 'Where does gas exchange happen?'], [AS, TR, g('sròn', 'nose'), DI]),
+    m(['Ciamar a thig adhar a-steach dhan t-siostam analachaidh?', 'How does air get into the respiratory system?'], [['Tron t-sròin no tron bheul', 'Through the nose or the mouth'], ['Tron chraiceann', 'Through the skin'], ['Tron stamag', 'Through the stomach']]),
+    m(['Tha an sgòrnan a’ sgaradh na dhà…', 'The trachea splits into two…'], [BR, BRL, AS]),
+    m(['Dè an gas sgudail puinnseanta a dh’fheumas ar ceallan cuidhteas fhaighinn dheth?', 'Which toxic waste gas must our cells get rid of?'], [CO2, O2, g('naitridean', 'nitrogen')]),
+    m(['Dè thig às dèidh nam pìobagan (bronchioles) air slighe an adhair?', 'What comes after the bronchioles on the path of air?'], [AS, TR, BR])
+  ];
+  return [{ t: 'order', q: ['Cuir slighe an adhair ann an òrdugh, bhon taobh a-muigh chun na fala.', 'Put the path of air in order, from outside to the blood.'], seq: [['sròn / beul (nose / mouth)', 'nose / mouth'], TR, BR, BRL, AS] }]
+    .concat(shuffle([rings].concat(pick(pool, 8))));
+} },
+/* 7 */ { id: 'breathing', title: ['Tarraing anail, leigeil anail agus mùthadh gasa', 'Breathing in, breathing out and gas exchange'], build() {
+  const sq = ['Tarraing anail no leigeil anail?', 'Breathing in or breathing out?'];
+  const ins = [['Tha an sgairt a’ giorrachadh, a’ dol sìos agus a’ fàs rèidh.', 'The diaphragm contracts, moves down and flattens.'], ['Tha an cliabh a’ gluasad suas agus a-mach.', 'The ribcage moves up and out.'], ['Tha am broilleach a’ fàs nas motha.', 'The chest gets bigger.'], ['Tha adhar ga tharraing a-steach.', 'Air is pulled in.']].map(s => f(sq, s, [INH, EXH], 0));
+  const outs = [['Tha an sgairt a’ fuasgladh agus a’ dol air ais suas.', 'The diaphragm relaxes and moves back up.'], ['Tha an cliabh a’ gluasad sìos agus a-steach.', 'The ribcage moves down and in.'], ['Tha am broilleach a’ fàs nas lugha.', 'The chest gets smaller.'], ['Tha adhar ga phutadh a-mach.', 'Air is pushed out.']].map(s => f(sq, s, [INH, EXH], 1));
+  const pic = rnd(2) ? f(['Dè an dealbh a tha a’ sealltainn tarraing anail (inhalation)?', 'Which picture shows inhalation (breathing in)?'], null, ['A', 'B'], 0, { img: 'static/images/breathing_in_out.png', ab: true, two: true })
+                     : f(['Dè an dealbh a tha a’ sealltainn leigeil anail (exhalation)?', 'Which picture shows exhalation (breathing out)?'], null, ['A', 'B'], 1, { img: 'static/images/breathing_in_out.png', ab: true, two: true });
+  const terms = [
+    m(['Dè am facal saidheansail airson tarraing anail (breathing in)?', 'What is the scientific word for breathing in?'], ['inhalation', 'exhalation', 'respiration', 'digestion']),
+    m(['Dè am facal saidheansail airson leigeil anail (breathing out)?', 'What is the scientific word for breathing out?'], ['exhalation', 'inhalation', 'respiration', 'circulation'])
+  ];
+  const dia = [
+    m(['Nuair a tharraingeas tu anail, dè nì an sgairt (diaphragm)?', 'When you breathe in, what does the diaphragm do?'], [['A’ giorrachadh agus a’ dol sìos', 'It contracts and moves down'], ['A’ fuasgladh agus a’ dol suas', 'It relaxes and moves up'], ['Chan eil i a’ gluasad', 'It does not move']]),
+    m(['Nuair a tharraingeas tu anail, dè nì an cliabh (ribcage)?', 'When you breathe in, what does the ribcage do?'], [['A’ gluasad suas agus a-mach', 'It moves up and out'], ['A’ gluasad sìos agus a-steach', 'It moves down and in'], ['Chan eil e a’ gluasad', 'It does not move']])
+  ];
+  const cmp = m(['An coimeas ri adhar a thèid a-steach, tha adhar a thig a-mach le…', 'Compared with the air we breathe in, the air we breathe out has…'], [['barrachd càrbon dà-ogsaid agus nas lugha de dh’ogsaidean', 'more carbon dioxide and less oxygen'], ['barrachd ogsaidean agus nas lugha de chàrbon dà-ogsaid', 'more oxygen and less carbon dioxide'], ['an aon uiread den dà ghas', 'the same amount of both gases']]);
+  const gas = [
+    f(['Dè an gas a tha a’ gluasad bhon t-sac-adhair dhan fhuil?', 'Which gas moves from the air sac into the blood?'], null, [O2, CO2], 0),
+    f(['Dè an gas a tha a’ gluasad bhon fhuil dhan t-sac-adhair?', 'Which gas moves from the blood into the air sac?'], null, [O2, CO2], 1),
+    m(['Mu dè an ìre de dh’ogsaidean a tha ann an adhar a thèid a-steach?', 'About how much of the air we breathe in is oxygen?'], ['21%', '16%', '4%', '0.04%']),
+    m(['Mu dè an ìre de dh’ogsaidean a tha ann an adhar a thig a-mach?', 'About how much of the air we breathe out is oxygen?'], ['16%', '21%', '4%', '0.04%']),
+    m(['Mu dè an ìre de chàrbon dà-ogsaid a tha ann an adhar a thig a-mach?', 'About how much of the air we breathe out is carbon dioxide?'], ['4%', '0.04%', '21%', '16%']),
+    m(['Dè tha timcheall air na sacan-adhair?', 'What surrounds the air sacs?'], [g('cuislean-fala', 'blood vessels'), ['cearcallan maoth-chnàimh (rings of cartilage)', 'rings of cartilage'], g('fèithean', 'muscles'), g('cnàmhan', 'bones')])
+  ];
+  return shuffle(pick(ins, 2).concat(pick(outs, 2), [pic], pick(terms, 1), pick(dia, 1), [cmp], pick(gas, 2)));
+} },
+/* 8 */ { id: 'skills', title: ['Sgilean saidheans', 'Science skills'], build() {
+  const avgSet = (n, lo, hi) => { for (;;) { const v = Array.from({ length: n }, () => lo + rnd(hi - lo + 1)); const s = v.reduce((a, b) => a + b, 0); if (s % n === 0 && new Set(v).size > 1) return v; } };
+  const ctx = [
+    { lo: 14, hi: 22, q: n => [`Thomhais ${n} sgoilearan fad an làimhe ann an cm:`, `${n} pupils measured the length of their hand in cm:`] },
+    { lo: 14, hi: 28, q: n => [`Chaidh reat analachaidh ${n} sgoilearan a thomhas (anailean sa mhionaid):`, `The breathing rates of ${n} pupils were measured (breaths per minute):`] },
+    { lo: 20, hi: 40, q: n => [`Chùm sgoilear a h-anail ${n} tursan. Seo na h-ùinean ann an diogan:`, `A pupil held her breath ${n} times. Here are the times in seconds:`] }
+  ];
+  const avgQ = () => { const c = ctx[rnd(ctx.length)], n = 3 + rnd(3), v = avgSet(n, c.lo, c.hi), s = v.reduce((a, b) => a + b, 0);
+    return { t: 'num', q: c.q(n), sub: v.join(',  '), ask: ['Dè an cuibheas (average)?', 'What is the average?'], ans: s / n, why: [`${v.join(' + ')} = ${s};  ${s} ÷ ${n} = ${s / n}`, `${v.join(' + ')} = ${s};  ${s} ÷ ${n} = ${s / n}`] }; };
+  const aboveQ = () => { const n = rnd(2) ? 4 : 6, v = avgSet(n, 12, 30), s = v.reduce((a, b) => a + b, 0), av = s / n, k = v.filter(x => x > av).length;
+    return { t: 'num', q: [`Reat analachaidh ${n === 4 ? 'ceathrar' : 'sianar'} sgoilearan às dèidh ruith (anailean sa mhionaid):`, `The breathing rates of ${n === 4 ? 'four' : 'six'} pupils after running (breaths per minute):`], sub: v.join(',  '), ask: ['Cia mheud sgoilear a tha os cionn a’ chuibheis (above the average)?', 'How many pupils are above the average?'], ans: k,
+      why: [`Cuibheas: ${s} ÷ ${n} = ${av}. Os a chionn: ${v.filter(x => x > av).join(', ')}.`, `Average: ${s} ÷ ${n} = ${av}. Above it: ${v.filter(x => x > av).join(', ')}.`] }; };
+  const MUL = { 30: 2, 20: 3, 15: 4, 10: 6 };
+  const bpmQ = (S) => { const k = MUL[S]; let N; do { N = Math.ceil(12 / k) + rnd(Math.floor(36 / k) - Math.ceil(12 / k) + 1); } while (S === 10 && N === 4);
+    return { t: 'num', q: [`Chunnt sgoilear ${N} anailean ann an ${S} diogan.`, `A pupil counted ${N} breaths in ${S} seconds.`], ask: ['Dè an reat analachaidh ann an anailean sa mhionaid?', 'What is the breathing rate in breaths per minute?'], ans: N * k, why: [`${S} diogan × ${k} = 60 diogan, mar sin ${N} × ${k} = ${N * k}`, `${S} s × ${k} = 60 s, so ${N} × ${k} = ${N * k}`] }; };
+  const secs = shuffle([30, 20, 15, 10]);
+  const mulQ = (S) => f([`Chunnt thu anailean airson ${S} diogan. Dè leis an iomadaich thu gus anailean sa mhionaid fhaighinn?`, `You counted breaths for ${S} seconds. What do you multiply by to get breaths per minute?`], null, ['× 2', '× 3', '× 4', '× 6'], [30, 20, 15, 10].indexOf(S), { two: true });
+  const gvals = () => { const a = 12 + 4 * rnd(2); return [a, a + 4 + 4 * rnd(2), 28 + 4 * rnd(4), 20 + 4 * rnd(4)]; };
+  const graph = { t: 'graph', q: ['Dèan graf-bhàraichean de na toraidhean seo.', 'Draw a bar graph of these results.'], cats: [['Aig fois', 'At rest'], ['Coiseachd', 'Walking'], ['Ruith', 'Running'], ['Leum', 'Jumping']], vals: gvals(), step: 4, max: 40,
+    xl: ['Seòrsa eacarsaich', 'Type of exercise'], yl: ['Reat analachaidh (anailean sa mhionaid)', 'Breathing rate (breaths per minute)'] };
+  const gm = [
+    m(['Dè bu chòir a bhith air an aisil-y de ghraf-bhàraichean?', 'What should the y-axis of a bar graph have?'], [['Ainm le aonadan, agus sgèile chothromach', 'A label with units, and an even scale'], ['Àireamhan sam bith ann an òrdugh sam bith', 'Any numbers in any order'], ['Dad idir', 'Nothing at all']]),
+    m(['Dè tha fìor mu na bàraichean ann an deagh ghraf-bhàraichean?', 'Which is true of the bars in a good bar graph?'], [['Tha iad uile den aon leud, le beàrnan eatarra', 'They are all the same width, with gaps between them'], ['Tha gach bàr de leud eadar-dhealaichte', 'Each bar is a different width'], ['Feumaidh iad uile a bhith den aon àirde', 'They must all be the same height']]),
+    m(['Dè an sgèile a tha cothromach (an even scale)?', 'Which of these is an even scale?'], ['0, 5, 10, 15, 20', '0, 5, 8, 20, 21', '1, 2, 4, 8, 16', '0, 10, 15, 30, 31'])
+  ];
+  const inv = { t: 'order', q: ['Cuir ceumannan sgrùdaidh ann an òrdugh.', 'Put the steps of an investigation in order.'], seq: [g('Amas', 'aim'), ['Hypothesis', 'Hypothesis'], g('Modh-obrach', 'method'), g('Toraidhean', 'results'), g('Co-dhùnadh', 'conclusion')].map(x => [x[0], x[1].charAt(0).toUpperCase() + x[1].slice(1)]) };
+  const fair = m(['Ann an deuchainn chothromach (fair test), cia mheud rud a dh’atharraicheas tu?', 'In a fair test, how many things do you change?'], [['Dìreach aon rud', 'Only one thing'], ['A h-uile rud', 'Everything'], ['Dhà no trì rudan', 'Two or three things'], ['Chan atharraich thu dad', 'Nothing at all']]);
+  return [avgQ(), bpmQ(secs[0]), mulQ(secs[1]), graph, avgQ(), aboveQ(), bpmQ(secs[2]), pick(gm, 1)[0], inv, fair];
+} }
+];
+
+/* ---------- review card decks ---------- */
+const jobCards = Object.values(ORG).filter(o => o.job).concat(EXTRA_JOBS).map(o => [[`Dè an dreuchd a th’ aig: ${o.n[0]}?`, `What is the job of: ${o.n[1]}?`], o.job]);
+const DECKS = [
+  { id: 'd1', title: ROUNDS[0].title, img: [['static/images/organisation_gd.png', 'static/images/organisation_en.jpg']], cards: [
+    [['Dè an t-òrdugh, bhon fhear as lugha chun an fhir as motha?', 'What is the order, from smallest to biggest?'], ['cealla → maothran → òrgan → siostam òrgain → fàs-bheart', 'cell → tissue → organ → organ system → organism']],
+    [g('Cealla', 'cell'), ['An t-aonad as lugha de bheatha.', 'The smallest unit of life.']],
+    [g('Maothran', 'tissue'), ['Ceallan coltach a’ dèanamh an aon obair, m.e. maothran fèithe.', 'Similar cells doing the same job, e.g. muscle tissue.']],
+    [g('Òrgan', 'organ'), ['Maothranan ag obair còmhla, m.e. stamag.', 'Tissues working together, e.g. the stomach.']],
+    [g('Siostam òrgain', 'organ system'), ['Òrganan ag obair còmhla, m.e. siostam cnàmhaidh.', 'Organs working together, e.g. the digestive system.']],
+    [g('Fàs-bheart', 'organism'), ['Beò-rud slàn, mar thusa!', 'A whole living thing, like you!']],
+    [['Thoir eisimpleir den t-sreath gu lèir.', 'Give an example of the whole chain.'], ['cealla fèithe → maothran fèithe → cridhe → siostam na fala → thusa', 'muscle cell → muscle tissue → heart → circulatory system → you']],
+    [['Trì pàirtean de chealla beathaich?', 'Three parts of an animal cell?'], ['Niuclas (nucleus): smachd, DNA. Meamran (cell membrane): dè thig a-steach ’s a-mach. Saidhteaplasm (cytoplasm): silidh fliuch far am bi iom-obrachaidhean.', 'Nucleus: controls the cell, contains DNA. Cell membrane: controls what goes in and out. Cytoplasm: watery jelly where reactions happen.']]
+  ] },
+  { id: 'd2', title: ROUNDS[1].title, img: [['static/images/organs_labelled_gd.png', 'static/images/organs_labelled_en.png']], cards: jobCards.concat([
+    [['Càit a bheil an cridhe?', 'Where is the heart?'], ['Eadar an dà sgamhan.', 'Between the two lungs.']],
+    [['Càit a bheil na h-àirnean (kidneys)?', 'Where are the kidneys?'], ['Aig a’ chùl, fear air gach taobh.', 'At the back, one on each side.']],
+    [['Càit a bheil an stamag?', 'Where is the stomach?'], ['Fon chliabh, air an taobh chlì.', 'Under the ribcage, on the left.']],
+    [['Càit a bheil an grùthan (liver)?', 'Where is the liver?'], ['Fon chliabh, air an taobh dheas.', 'Under the ribs, on the right.']]
+  ]) },
+  { id: 'd3', title: ROUNDS[2].title, img: [['static/images/body_systems_gd.png', 'static/images/body_systems_en.jpg']], cards: SYS.map(s => [s.n, [s.o[0] + ' — ' + s.j[0], s.o[1] + ' — ' + s.j[1]]]) },
+  { id: 'd4', title: ROUNDS[3].title, img: [['static/images/skeleton_labelled_coloured.png', 'static/images/skeleton_labelled_coloured.png']], cards: [
+    [['Trì dreuchdan a’ chnàmhlaich?', 'The three functions of the skeleton?'], ['Gluasad (movement), taic (support), dìon (protection).', 'Movement, support and protection.']],
+    [['Gluasad (movement): ciamar, agus dè na cnàmhan?', 'Movement: how, and which bones?'], ['Tha fèithean a’ ceangal ri cnàmhan agus gan slaodadh: humerus, radius, ulna.', 'Muscles attach to bones and pull them: humerus, radius, ulna.']],
+    [['Taic (support): dè na cnàmhan?', 'Support: which bones?'], ['femur, tibia, fibula, vertebrae, pelvis. Tha iad a’ cumail suas na bodhaige.', 'femur, tibia, fibula, vertebrae, pelvis. They hold the body up.']],
+    [['Dìon (protection): dè na cnàmhan?', 'Protection: which bones?'], ['skull → eanchainn. ribs agus sternum → cridhe agus sgamhanan.', 'skull → brain. ribs and sternum → heart and lungs.']],
+    ['humerus', ['Cnàmh pàirt àrd a’ ghàirdein (upper arm).', 'The upper arm bone.']],
+    [['radius / ulna', 'radius / ulna'], ['Dà chnàmh pàirt ìosal a’ ghàirdein. Tha an radius air taobh na h-òrdaig (thumb side).', 'The two lower arm bones. The radius is on the thumb side.']],
+    ['femur', ['Cnàmh na sléisde (thigh bone). An cnàmh as fhaide sa bhodhaig.', 'The thigh bone. The longest bone in the body.']],
+    [['tibia / fibula', 'tibia / fibula'], ['Dà chnàmh pàirt ìosal na coise. ’S e an tibia an shin bone; tha am fibula ri thaobh.', 'The two lower leg bones. The tibia is the shin bone; the fibula is beside it.']],
+    [['clavicle / sternum', 'clavicle / sternum'], ['clavicle = collarbone. sternum = breastbone.', 'clavicle = collarbone. sternum = breastbone.']],
+    [['vertebrae / pelvis', 'vertebrae / pelvis'], ['vertebrae = cnàimh-droma (backbone). pelvis = hip bone.', 'vertebrae = backbone. pelvis = hip bone.']]
+  ] },
+  { id: 'd5', title: ROUNDS[4].title, img: [['static/images/ligaments_gd.png', 'static/images/ligaments_en.png'], ['static/images/bicep_tricep_gd.png', 'static/images/bicep_tricep_en.png']], cards: [
+    [g('Alt', 'joint'), ['Far a bheil dà chnàmh no barrachd a’ coinneachadh. Bidh gluasad a’ tachairt aig uilt.', 'Where two or more bones meet. Movement happens at joints.']],
+    [HINGE, ['A’ gluasad ann an aon dòigh, air ais ’s air adhart: glùn, uileann, corragan.', 'Moves in one direction, backwards and forwards: knee, elbow, fingers.']],
+    [BALL, ['A’ gluasad anns gach dòigh agus a’ cuairteachadh: gualainn, cruachann.', 'Moves in all directions and can rotate: shoulder, hip.']],
+    [LIG, ['A’ ceangal cnàmh ri cnàmh aig alt.', 'Joins bone to bone at a joint.']],
+    [TEN, ['A’ ceangal fèith ri cnàmh.', 'Joins muscle to bone.']],
+    [CART, ['Còmhdach mìn air ceann nan cnàmhan; a’ stad nan cnàmhan bho bhith a’ suathadh.', 'Smooth layer on the ends of bones; stops them rubbing.']],
+    [['Giorrachadh / fuasgladh (contract / relax)', 'Contract / relax'], ['Giorrachadh: nas giorra agus nas tighe. Fuasgladh: nas fhaide agus nas taine.', 'Contract: shorter and fatter. Relax: longer and thinner.']],
+    [['Carson a tha fèithean ag obair nan càraidean?', 'Why do muscles work in pairs?'], ['Chan urrainn dhaibh ach slaodadh. Bicep a’ giorrachadh + tricep a’ fuasgladh → an gàirdean a’ lùbadh.', 'They can only pull. Bicep contracts + tricep relaxes → the arm bends.']],
+    [['Dè a dh’fheumas cnàmhan fallain?', 'What do healthy bones need?'], ['Cailcium (calcium): bainne, càise, iogart, bròcaili, sàrdainean. Agus eacarsaich.', 'Calcium: milk, cheese, yoghurt, broccoli, sardines. And exercise.']],
+    [['fracture / osteoporosis / arthritis', 'fracture / osteoporosis / arthritis'], ['Cnàmh briste / cnàmhan lag a bhriseas gu furasta / uilt ghoirt agus rag.', 'A broken bone / weak bones that break easily / sore, stiff joints.']]
+  ] },
+  { id: 'd6', title: ROUNDS[5].title, img: [['static/images/respiratory_gd.png', 'static/images/respiratory_en.png']], cards: [
+    [['Carson a dh’fheumas sinn anail a tharraing?', 'Why do we need to breathe?'], ['Tha ar ceallan feumach air ogsaidean agus feumaidh iad cuidhteas fhaighinn de chàrbon dà-ogsaid.', 'Our cells need oxygen and must get rid of carbon dioxide.']],
+    [['Slighe an adhair?', 'The path of air?'], ['sròn / beul → sgòrnan → pìoban → pìobagan → sacan-adhair → fuil', 'nose / mouth → trachea → bronchi → bronchioles → air sacs → blood']],
+    [g('Sgòrnan', 'trachea'), ['A’ phìob a tha a’ ceangal d’ amhaich ri do sgamhanan.', 'The tube that connects your throat to your lungs.']],
+    [['Cearcallan maoth-chnàimh (rings of cartilage)', 'Rings of cartilage'], ['Timcheall an sgòrnain agus nam pìoban. Gan cumail fosgailte fad na h-ùine.', 'Around the trachea and bronchi. They keep them open at all times.']],
+    [g('Sgairt', 'diaphragm'), ['Fèith fo na sgamhanan.', 'A sheet of muscle under the lungs.']],
+    [g('Sgamhanan', 'lungs'), ['Na h-òrganan airson mùthadh gasa (gas exchange). Air an dìon leis a’ chliabh.', 'The organs of gas exchange. Protected by the ribcage.']],
+    [g('Sacan-adhair', 'air sacs'), ['Far am bi mùthadh gasa a’ tachairt. Air an cuairteachadh le cuislean-fala.', 'Where gas exchange happens. Surrounded by tiny blood vessels.']]
+  ] },
+  { id: 'd7', title: ROUNDS[6].title, img: [['static/images/breathing_in_out.png', 'static/images/breathing_in_out.png']], cards: [
+    [['Tarraing anail = ?', 'Breathing in = ?'], ['inhalation', 'inhalation']],
+    [['Leigeil anail = ?', 'Breathing out = ?'], ['exhalation', 'exhalation']],
+    [['Tarraing anail (inhalation): an sgairt?', 'Inhalation: the diaphragm?'], ['A’ giorrachadh: a’ dol sìos agus a’ fàs rèidh.', 'Contracts: moves down and flattens.']],
+    [['Tarraing anail (inhalation): an cliabh agus am broilleach?', 'Inhalation: the ribcage and chest?'], ['An cliabh suas agus a-mach. Am broilleach nas motha. Adhar a-steach.', 'Ribcage moves up and out. Chest gets bigger. Air is pulled in.']],
+    [['Leigeil anail (exhalation): an sgairt?', 'Exhalation: the diaphragm?'], ['A’ fuasgladh: a’ dol air ais suas.', 'Relaxes: moves back up into a dome.']],
+    [['Leigeil anail (exhalation): an cliabh agus am broilleach?', 'Exhalation: the ribcage and chest?'], ['An cliabh sìos agus a-steach. Am broilleach nas lugha. Adhar a-mach.', 'Ribcage moves down and in. Chest gets smaller. Air is pushed out.']],
+    [g('Mùthadh gasa', 'gas exchange'), ['Ogsaidean: sac-adhair → fuil. Càrbon dà-ogsaid: fuil → sac-adhair.', 'Oxygen: air sac → blood. Carbon dioxide: blood → air sac.']],
+    [['Adhar a-steach agus adhar a-mach?', 'Breathed-in and breathed-out air?'], ['A-steach: ogsaidean 21%, CO₂ 0.04%. A-mach: ogsaidean 16%, CO₂ 4%. Mar sin: barrachd CO₂ agus nas lugha de dh’ogsaidean a’ tighinn a-mach.', 'In: oxygen 21%, CO₂ 0.04%. Out: oxygen 16%, CO₂ 4%. So breathed-out air has more CO₂ and less oxygen.']]
+  ] },
+  { id: 'd8', title: ROUNDS[7].title, cards: [
+    [['Ciamar a lorgas tu cuibheas (average)?', 'How do you find an average?'], ['Cuir na toraidhean uile còmhla, agus roinn leis an àireamh de thoraidhean. m.e. 14 + 16 + 18 = 48; 48 ÷ 3 = 16.', 'Add all the results, then divide by the number of results. e.g. 14 + 16 + 18 = 48; 48 ÷ 3 = 16.']],
+    [['Anailean sa mhionaid: dè leis an iomadaich thu?', 'Breaths per minute: what do you multiply by?'], ['30 diog × 2 · 20 diog × 3 · 15 diog × 4 · 10 diog × 6', '30 s × 2 · 20 s × 3 · 15 s × 4 · 10 s × 6']],
+    [['5 anailean ann an 15 diogan = ?', '5 breaths in 15 seconds = ?'], ['5 × 4 = 20 anail sa mhionaid.', '5 × 4 = 20 breaths per minute.']],
+    [['Dè a dh’fheumas deagh ghraf-bhàraichean?', 'What does a good bar graph need?'], ['Ainm air an aisil-x. Ainm le aonadan air an aisil-y. Sgèile chothromach. Bàraichean den aon leud le beàrnan.', 'A labelled x-axis. A y-axis labelled with units. An even scale. Bars of equal width with gaps.']],
+    [['Ceumannan sgrùdaidh?', 'The steps of an investigation?'], ['Amas → Hypothesis → Modh-obrach → Toraidhean → Co-dhùnadh', 'Aim → Hypothesis → Method → Results → Conclusion']],
+    [['Deuchainn chothromach (fair test)?', 'A fair test?'], ['Na atharraich ach aon rud.', 'Change only one thing.']]
+  ] }
+];
+
+/* ---------- state ---------- */
+let V = { view: 'home' };
+const app = document.getElementById('app');
+const star = on => `<svg class="${on ? 'on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.700 21.400l1.500-7.100L1.800 9.400 9 8.600z"/></svg>`;
+const stars = (n, big) => `<span class="stars${big ? ' big' : ''}">${[1, 2, 3].map(i => star(i <= n)).join('')}</span>`;
+const starsFor = s => s >= 9 ? 3 : s >= 7 ? 2 : s >= 5 ? 1 : 0;
+
+function startRound(i) {
+  const items = ROUNDS[i].build();
+  items.forEach(it => {
+    it.st = {};
+    if (it.t === 'mcq') it.ord = it.fixed ? it.opts.map((_, k) => k) : shuffle(it.opts.map((_, k) => k));
+    if (it.t === 'order') { it.ord = shuffle(it.seq.map((_, k) => k)); if (it.ord.every((v, k) => v === k)) it.ord.reverse(); it.st.sel = []; }
+    if (it.t === 'name') { const P = FIG[it.fig].pts; it.opts = shuffle([it.target].concat(pick(Object.keys(P).filter(k => k !== it.target), 3))); }
+    if (it.t === 'graph') it.st.v = it.vals.map(() => 0);
+  });
+  V = { view: 'round', r: i, items, i: 0, score: 0 };
+  render(); window.scrollTo(0, 0);
+}
+function startDeck(i) {
+  V = { view: 'deck', d: i, queue: shuffle(DECKS[i].cards.map((_, k) => k)), flipped: false, showD: false };
+  render(); window.scrollTo(0, 0);
+}
+
+/* ---------- rendering ---------- */
+function figure(it, mode) {
+  const F = FIG[it.fig], P = F.pts, st = it.st, r = F.r;
+  let s = '';
+  const dot = (id, cls, act) => {
+    const p = P[id], cx = p.dx || p.x, cy = p.dy || p.y;
+    return (p.dx ? `<line class="lead-line" x1="${p.x}" y1="${p.y}" x2="${cx}" y2="${cy}"/><circle cx="${p.x}" cy="${p.y}" r="4" fill="#0e5e6f"/>` : '')
+      + `<circle class="dot ${cls}" cx="${cx}" cy="${cy}" r="${r}" ${act ? `data-a="spot" data-id="${id}"` : ''}/>`;
+  };
+  if (mode === 'spot') Object.keys(P).forEach(id => { s += dot(id, st.done ? (id === it.target ? 'good' : id === st.pick ? 'bad' : '') : '', !st.done); });
+  else s = dot(it.target, 'ask', false);
+  return `<div class="fig${mode === 'name' ? ' small' : ''}" style="${mode === 'spot' ? 'max-width:' + F.max + 'px' : ''}"><img src="${F.src}" alt=""><svg viewBox="0 0 ${F.w} ${F.h}">${s}</svg></div>`;
+}
+function feedback(it, correctText) {
+  const st = it.st; if (!st.done) return '';
+  const last = V.i === V.items.length - 1;
+  const why = it.why ? ' ' + L(it.why) : '';
+  return `<div class="fb ${st.ok ? 'good' : 'bad'}" id="fb"><div><b>${L(st.ok ? UI.right : UI.wrong)}</b>${st.ok ? (it.why ? L(it.why) : '') : L(UI.answer) + '<strong>' + correctText + '</strong>.' + why}</div><button class="btn" data-a="next">${L(last ? UI.finish : UI.next)}</button></div>`;
+}
+function optButtons(it, labels, two) {
+  const st = it.st;
+  return `<div class="opts${two ? ' two' : ''}">` + it.ord.map(k => {
+    let c = it.cls ? it.cls[k] : '';
+    if (st.done) c = k === it.a ? 'good' : k === st.pick ? 'bad' : '';
+    return `<button class="opt ${c}" data-a="opt" data-k="${k}" ${st.done ? 'disabled' : ''}>${labels[k]}</button>`;
+  }).join('') + '</div>';
+}
+function renderItem(it) {
+  const st = it.st; let h = '';
+  if (it.t === 'mcq') {
+    h += `<p class="q">${L(it.q)}</p>` + (it.sub ? `<div class="sub">${L(it.sub)}</div>` : '');
+    if (it.img) h += `<div class="fig" style="max-width:520px"><img src="${it.img}" alt="">${it.ab ? '<span class="ab" style="left:20%">A</span><span class="ab" style="left:70%">B</span>' : ''}</div>`;
+    h += optButtons(it, it.opts.map(L), it.two || (it.fixed && it.opts.length === 2 && it.opts.every(o => L(o).length < 16)));
+    h += feedback(it, L(it.opts[it.a]));
+  } else if (it.t === 'spot') {
+    const P = FIG[it.fig].pts;
+    h += `<div class="sticky"><p class="q">${L(UI.find)}<span style="color:var(--teal)">${L(P[it.target].n)}</span></p><p class="hint">${L(UI.tapDot)}</p></div>`;
+    h += figure(it, 'spot') + feedback(it, L(P[it.target].n));
+  } else if (it.t === 'name') {
+    const P = FIG[it.fig].pts;
+    h += `<p class="q">${L(UI.whatIs)}</p>` + figure(it, 'name');
+    h += '<div class="opts two">' + it.opts.map(id => { const c = st.done ? (id === it.target ? 'good' : id === st.pick ? 'bad' : '') : ''; return `<button class="opt ${c}" data-a="nameopt" data-id="${id}" ${st.done ? 'disabled' : ''}>${L(P[id].n)}</button>`; }).join('') + '</div>';
+    h += feedback(it, L(P[it.target].n));
+  } else if (it.t === 'order') {
+    h += `<p class="q">${L(it.q)}</p><p class="hint">${L(UI.tapOrder)}</p>`;
+    h += '<div class="chips">' + it.ord.filter(k => !st.sel.includes(k)).map(k => `<button class="chip" data-a="oadd" data-k="${k}" ${st.done ? 'disabled' : ''}>${L(it.seq[k])}</button>`).join('') + '</div>';
+    h += '<div class="chips ans">' + (st.sel.length ? st.sel.map((k, n) => `<button class="chip" data-a="odel" data-k="${k}" ${st.done ? 'disabled' : ''}><span class="k">${n + 1}</span>${L(it.seq[k])}</button>`).join('') : `<span class="ph">${L(UI.yourOrder)}</span>`) + '</div>';
+    if (!st.done) h += `<div class="row"><button class="btn" data-a="ocheck" ${st.sel.length < it.seq.length ? 'disabled' : ''}>${L(UI.check)}</button></div>`;
+    h += feedback(it, it.seq.map(L).join(' → '));
+  } else if (it.t === 'num') {
+    h += `<p class="q">${L(it.q)}</p>` + (it.sub ? `<div class="sub">${L(it.sub)}</div>` : '') + `<p class="q" style="margin-top:10px">${L(it.ask)}</p>`;
+    h += `<div class="row"><input class="num" id="num" inputmode="decimal" autocomplete="off" value="${st.val || ''}" ${st.done ? 'disabled' : ''}>` + (st.done ? '' : `<button class="btn" data-a="ncheck">${L(UI.check)}</button>`) + '</div>';
+    h += feedback(it, String(it.ans));
+  } else if (it.t === 'graph') {
+    h += `<p class="q">${L(it.q)}</p><p class="hint">${L(UI.graphHint)}</p>`;
+    h += `<table class="data"><tr><th>${L(it.xl)}</th><th>${L(it.yl)}</th></tr>${it.cats.map((c, i) => `<tr><td>${L(c)}</td><td>${it.vals[i]}</td></tr>`).join('')}</table>`;
+    h += graphSvg(it);
+    if (!st.done) h += `<div class="row center"><button class="btn" data-a="gcheck">${L(UI.check)}</button></div>`;
+    h += feedback(it, it.vals.join(', '));
+  }
+  return h;
+}
+function graphSvg(it) {
+  const st = it.st, X0 = 58, X1 = 350, Y0 = 16, Y1 = 286, n = it.cats.length, cw = (X1 - X0) / n, bw = cw * 0.56;
+  const y = v => Y1 - (v / it.max) * (Y1 - Y0);
+  let s = '';
+  for (let v = 0; v <= it.max; v += it.step) s += `<line x1="${X0}" y1="${y(v)}" x2="${X1}" y2="${y(v)}" stroke="${v ? '#d5e2e4' : '#17282c'}" stroke-width="${v ? 1 : 1.5}"/><text x="${X0 - 7}" y="${y(v) + 3.5}" font-size="10" text-anchor="end">${v}</text>`;
+  s += `<line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1}" stroke="#17282c" stroke-width="1.5"/>`;
+  it.cats.forEach((c, i) => {
+    const cx = X0 + cw * i + cw / 2, v = st.v[i];
+    const col = st.done ? (v === it.vals[i] ? '#2e7d32' : '#c0392b') : '#0e5e6f';
+    if (v) s += `<rect x="${cx - bw / 2}" y="${y(v)}" width="${bw}" height="${Y1 - y(v)}" fill="${col}" rx="2"/>`;
+    if (st.done && v !== it.vals[i]) s += `<rect x="${cx - bw / 2}" y="${y(it.vals[i])}" width="${bw}" height="${Y1 - y(it.vals[i])}" fill="none" stroke="#2e7d32" stroke-width="2" stroke-dasharray="5 4"/>`;
+    if (v) s += `<text x="${cx}" y="${y(v) - 4}" font-size="10.5" font-weight="600" text-anchor="middle">${v}</text>`;
+    s += `<text x="${cx}" y="${Y1 + 15}" font-size="10.5" text-anchor="middle">${L(c)}</text>`;
+    if (!st.done) s += `<rect x="${X0 + cw * i}" y="${Y0 - 8}" width="${cw}" height="${Y1 - Y0 + 12}" fill="transparent" data-a="bar" data-k="${i}" style="cursor:pointer"/>`;
+  });
+  s += `<text x="${(X0 + X1) / 2}" y="${Y1 + 36}" font-size="11" font-weight="600" text-anchor="middle">${L(it.xl)}</text>`;
+  s += `<text transform="translate(14 ${(Y0 + Y1) / 2}) rotate(-90)" font-size="11" font-weight="600" text-anchor="middle">${L(it.yl)}</text>`;
+  return `<div class="graph"><svg id="gsvg" viewBox="0 0 360 330">${s}</svg></div>`;
+}
+
+function render() {
+  document.documentElement.lang = LANG ? 'en' : 'gd';
+  document.getElementById('ttl').innerHTML = `${L(UI.title)}<small>${L(UI.subtitle)}</small>`;
+  document.getElementById('lgd').className = LANG ? '' : 'on';
+  document.getElementById('len').className = LANG ? 'on' : '';
+  let h = '';
+  if (V.view === 'home') {
+    h += `<h2>${L(UI.game)}</h2><p class="lead">${L(UI.gameLead)}</p><div class="grid">`;
+    ROUNDS.forEach((r, i) => { const b = SAVE.best[r.id];
+      h += `<button class="tile" data-a="round" data-i="${i}"><span class="n">${L(UI.round)} ${i + 1}</span><span class="t">${L(r.title)}</span><span class="m">${stars(b == null ? 0 : starsFor(b))}<span>${b == null ? L(UI.notyet) : L(UI.best) + ': ' + b + '/10'}</span></span></button>`; });
+    h += `</div><h2 style="margin-top:34px">${L(UI.cards)}</h2><p class="lead">${L(UI.cardsLead)}</p><div class="grid">`;
+    DECKS.forEach((d, i) => { h += `<button class="tile" data-a="deck" data-i="${i}"><span class="n">${i + 1}</span><span class="t">${L(d.title)}</span><span class="m"><span>${d.cards.length} ${L(UI.cardsN)}</span><span style="color:var(--ok);font-weight:600">${SAVE.decks[d.id] ? L(UI.done) + ' ✓' : ''}</span></span></button>`; });
+    h += '</div>';
+  } else if (V.view === 'round') {
+    const it = V.items[V.i];
+    h += `<div class="top"><button class="back" data-a="home">${L(UI.back)}</button><div class="prog"><i style="width:${(V.i + (it.st.done ? 1 : 0)) * 10}%"></i></div><span class="count">${V.i + 1} / ${V.items.length}</span></div>`;
+    h += `<div class="card">${renderItem(it)}</div>`;
+  } else if (V.view === 'result') {
+    const n = starsFor(V.score);
+    h += `<div class="card result"><div class="n" style="color:var(--teal);font-weight:600">${L(UI.round)} ${V.r + 1}: ${L(ROUNDS[V.r].title)}</div><div style="margin-top:14px">${stars(n, true)}</div><div class="big">${V.score} / 10</div><p>${L(UI['r' + n])}</p><div class="row center"><button class="btn" data-a="round" data-i="${V.r}">${L(UI.again)}</button><button class="btn ghost" data-a="deck" data-i="${V.r}">${L(UI.cards)}</button><button class="btn ghost" data-a="home">${L(UI.home)}</button></div></div>`;
+  } else if (V.view === 'deck') {
+    const d = DECKS[V.d], total = d.cards.length, left = V.queue.length;
+    h += `<div class="top"><button class="back" data-a="home">${L(UI.back)}</button><div class="prog"><i style="width:${(total - left) / total * 100}%"></i></div><span class="count">${left} ${L(UI.left)}</span></div>`;
+    h += `<h2 style="margin-top:0">${L(d.title)}</h2>`;
+    if (!left) h += `<div class="card result"><div class="big" style="font-size:26px">${L(UI.deckDone)}</div><p></p><div class="row center"><button class="btn" data-a="deck" data-i="${V.d}">${L(UI.again)}</button><button class="btn ghost" data-a="round" data-i="${V.d}">${L(UI.round)} ${V.d + 1}</button><button class="btn ghost" data-a="home">${L(UI.home)}</button></div></div>`;
+    else {
+      const c = d.cards[V.queue[0]];
+      h += `<button class="flip${V.flipped ? ' back' : ''}" data-a="flip"><span class="side">${L(V.flipped ? UI.backSide : UI.front)}</span><span class="txt">${L(c[V.flipped ? 1 : 0])}</span>${V.flipped ? '' : `<span class="hint">${L(UI.tapFlip)}</span>`}</button>`;
+      h += `<div class="row center">${V.flipped ? `<button class="btn ghost" data-a="cagain">${L(UI.notyetCard)}</button><button class="btn" data-a="cgot">${L(UI.gotit)}</button>` : ''}</div>`;
+    }
+    if (d.img) h += `<div class="row center"><button class="btn ghost" data-a="diag">${L(V.showD ? UI.hideD : UI.showD)}</button></div>` + (V.showD ? `<div class="diagram" style="text-align:center">${d.img.map(p => `<img src="${p[LANG]}" alt="">`).join('')}</div>` : '');
+  }
+  app.innerHTML = h;
+  document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
+}
+
+/* ---------- events ---------- */
+function settle(it, ok) {
+  it.st.done = true; it.st.ok = ok; if (ok) V.score++;
+  render();
+  const fb = document.getElementById('fb'); if (fb) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function checkNum() {
+  const it = V.items[V.i], el = document.getElementById('num'); if (!el) return;
+  const raw = el.value.trim().replace(',', '.'); if (raw === '' || isNaN(Number(raw))) { el.focus(); return; }
+  it.st.val = el.value.trim(); settle(it, Number(raw) === it.ans);
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t) return;
+  const a = t.dataset.a, it = V.items ? V.items[V.i] : null;
+  if (a === 'lang') { const el = document.getElementById('num'); if (el && it && it.t === 'num') it.st.val = el.value; LANG = LANG ? 0 : 1; SAVE.lang = LANG; persist(); render(); }
+  else if (a === 'home') { V = { view: 'home' }; render(); window.scrollTo(0, 0); }
+  else if (a === 'round') startRound(+t.dataset.i);
+  else if (a === 'deck') startDeck(+t.dataset.i);
+  else if (a === 'opt') { if (it.st.done) return; it.st.pick = +t.dataset.k; settle(it, it.st.pick === it.a); }
+  else if (a === 'spot' || a === 'nameopt') { if (it.st.done) return; it.st.pick = t.dataset.id; settle(it, it.st.pick === it.target); }
+  else if (a === 'oadd') { it.st.sel.push(+t.dataset.k); render(); }
+  else if (a === 'odel') { it.st.sel = it.st.sel.filter(k => k !== +t.dataset.k); render(); }
+  else if (a === 'ocheck') settle(it, it.st.sel.every((k, n) => k === n));
+  else if (a === 'ncheck') checkNum();
+  else if (a === 'bar') {
+    const svg = document.getElementById('gsvg'), r = svg.getBoundingClientRect(), yy = (e.clientY - r.top) * (330 / r.height);
+    let v = Math.round(((286 - yy) / 270 * it.max) / it.step) * it.step; v = Math.max(0, Math.min(it.max, v));
+    it.st.v[+t.dataset.k] = v; render();
+  }
+  else if (a === 'gcheck') settle(it, it.st.v.every((v, k) => v === it.vals[k]));
+  else if (a === 'next') {
+    if (V.i < V.items.length - 1) { V.i++; render(); window.scrollTo(0, 0); const el = document.getElementById('num'); if (el) el.focus(); }
+    else { const id = ROUNDS[V.r].id; if (SAVE.best[id] == null || V.score > SAVE.best[id]) { SAVE.best[id] = V.score; persist(); } V.view = 'result'; render(); window.scrollTo(0, 0); }
+  }
+  else if (a === 'flip') { V.flipped = !V.flipped; render(); }
+  else if (a === 'cgot' || a === 'cagain') {
+    const k = V.queue.shift(); if (a === 'cagain') V.queue.push(k); V.flipped = false;
+    if (!V.queue.length) { SAVE.decks[DECKS[V.d].id] = true; persist(); }
+    render();
+  }
+  else if (a === 'diag') { V.showD = !V.showD; render(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'num') checkNum(); });
+render();
+</script>
+</body>
+</html>
