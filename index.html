@@ -97,6 +97,25 @@ table.data th{background:var(--tint);font-weight:600}
 .flip.back .txt{font-weight:500}
 .diagram img{max-width:100%;border-radius:12px;border:1.5px solid var(--line);margin-top:12px;background:#fff}
 .center{justify-content:center}
+.body{display:flex;gap:16px;align-items:center;margin-top:6px}
+.body .pic{flex:0 0 112px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 6px}
+.body .pic svg{display:block;width:100%;height:auto}
+.body .info{flex:1;min-width:0}
+.body h2{margin:0 0 4px}
+.body .cnt{font-size:26px;font-weight:700;color:var(--teal);line-height:1.1}
+.body .cnt small{font-size:14px;font-weight:500;color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.newp{animation:newp 1.1s ease-in-out 3}
+@keyframes newp{0%,100%{opacity:1}50%{opacity:.15}}
+.streak{background:#e0a100;color:#fff;font-weight:700;font-size:13.5px;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.fb .sk{display:inline-block;margin-top:4px;color:#9a6f00;font-weight:600}
+.tile.boss{border-color:var(--teal);background:var(--tint);grid-column:1/-1;min-height:90px}
+.tile:disabled{cursor:default;opacity:.7;border-color:var(--line);background:#fff}
+.result .extra{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 0 18px;color:var(--ink);font-weight:500}
+.result .extra .pic{width:92px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 6px}
+.result .extra svg{display:block;width:100%;height:auto}
+@media (prefers-reduced-motion:reduce){.newp{animation:none}}
 @media (max-width:420px){.bar h1{font-size:16px}.bar h1 small{display:none}.lang span{padding:6px 9px;font-size:13px}.q{font-size:17.5px}}
 </style>
 </head>
@@ -116,14 +135,14 @@ const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = (a, n) => shuffle(a).slice(0, n);
 const KEY = 'bodySystemsReview.v1';
-let SAVE = { lang: 0, best: {}, decks: {} };
+let SAVE = { lang: 0, best: {}, decks: {}, streak: 0 };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) SAVE = Object.assign(SAVE, s); } catch (e) {}
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
 LANG = SAVE.lang ? 1 : 0;
 
 const UI = {
   title: ['Siostaman na Bodhaige', 'Body Systems'], subtitle: ['Geama ath-sgrùdaidh · ÀS1 Saidheans', 'Review game · S1 Science'],
-  game: ['An Geama', 'The Game'], gameLead: ['Ochd cuairtean, deich ceistean anns gach tè. Feuch ri trì rionnagan fhaighinn anns gach cuairt.', 'Eight rounds, ten questions in each. Try to earn three stars in every round.'],
+  game: ['An Geama', 'The Game'], gameLead: ['Ochd cuairtean, agus a’ chuairt mhòr aig an deireadh. Deich ceistean anns gach tè. Feuch ri trì rionnagan fhaighinn anns gach cuairt.', 'Eight rounds, then the big round at the end. Ten questions in each. Try to earn three stars in every round.'],
   cards: ['Cairtean Ath-sgrùdaidh', 'Review Cards'], cardsLead: ['Leugh a’ cheist, smaoinich air an fhreagairt, agus tionndaidh a’ chairt.', 'Read the question, think of the answer, then flip the card.'],
   round: ['Cuairt', 'Round'], best: ['Sgòr as fheàrr', 'Best score'], notyet: ['Cha do thòisich thu', 'Not started yet'],
   back: ['‹ Air ais', '‹ Back'], next: ['Air adhart', 'Next'], check: ['Dearbh', 'Check'], finish: ['Crìochnaich', 'Finish'],
@@ -138,6 +157,11 @@ const UI = {
   gotit: ['Tha e agam', 'Got it'], notyetCard: ['A-rithist', 'Again'], showD: ['Seall an diagram', 'Show the diagram'], hideD: ['Falaich an diagram', 'Hide the diagram'],
   deckDone: ['Tha na cairtean uile agad!', 'You know all the cards!'], left: ['air fhàgail', 'left'],
   graphHint: ['Tap anns gach colbh gus àirde a’ bhàr a shuidheachadh.', 'Tap in each column to set the height of the bar.'],
+  bodyT: ['Tog an cnàmhlach', 'Build the skeleton'], bodyLead: ['Cuiridh gach rionnag pìos ùr ris a’ chnàmhlach.', 'Every star adds a new piece to the skeleton.'],
+  pieces: ['pìosan', 'pieces'], bodyDone: ['Tha an cnàmhlach slàn. Sgoinneil!', 'The skeleton is complete. Brilliant!'],
+  inrow: ['ceart an dèidh a chèile!', 'correct in a row!'], maxStreak: ['An sreath as fhaide', 'Longest streak'],
+  new1: ['pìos ùr dhan chnàmhlach', 'new piece for the skeleton'], newN: ['pìosan ùra dhan chnàmhlach', 'new pieces for the skeleton'],
+  final: ['A’ chuairt mhòr', 'The big round'], locked: ['Faigh rionnag anns gach cuairt gus seo fhosgladh.', 'Earn a star in every round to unlock this.'],
   yes: ['Tha', 'Yes'], no: ['Chan eil', 'No'], T: ['Fìor', 'True'], F: ['Ceàrr', 'False'], of: ['de', 'of']
 };
 
@@ -388,6 +412,15 @@ const ROUNDS = [
 ];
 
 /* ---------- review card decks ---------- */
+const TOPICS = ROUNDS.length;
+ROUNDS.push({ id: 'boss', boss: true, title: ['Measgachadh de gach cuspair', 'A mix of every topic'], build() {
+  const sets = ROUNDS.slice(0, TOPICS).map(r => shuffle(r.build()));
+  const items = sets.map(s => s[0]);
+  pick(sets, 2).forEach(s => items.push(s[1]));
+  return shuffle(items);
+} });
+/* skeleton reward: each star colours in one region of the picture, feet first */
+const PIECES = [[180,960,85,106],[265,960,95,106],[170,770,95,190],[265,770,95,190],[160,545,105,225],[265,545,105,225],[170,440,95,105],[265,440,95,105],[235,398,60,42],[235,355,60,43],[10,515,100,110],[420,515,100,110],[55,385,115,130],[370,385,115,130],[110,190,62,195],[362,190,62,195],[172,212,73,173],[285,212,77,173],[245,212,40,143],[125,172,280,40],[238,135,55,37],[215,100,100,35],[205,50,115,50],[205,0,115,50]];
 const jobCards = Object.values(ORG).filter(o => o.job).concat(EXTRA_JOBS).map(o => [[`Dè an dreuchd a th’ aig: ${o.n[0]}?`, `What is the job of: ${o.n[1]}?`], o.job]);
 const DECKS = [
   { id: 'd1', title: ROUNDS[0].title, img: [['static/images/organisation_gd.png', 'static/images/organisation_en.jpg']], cards: [
@@ -466,6 +499,19 @@ const app = document.getElementById('app');
 const star = on => `<svg class="${on ? 'on' : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.700 21.400l1.500-7.100L1.800 9.400 9 8.600z"/></svg>`;
 const stars = (n, big) => `<span class="stars${big ? ' big' : ''}">${[1, 2, 3].map(i => star(i <= n)).join('')}</span>`;
 const starsFor = s => s >= 9 ? 3 : s >= 7 ? 2 : s >= 5 ? 1 : 0;
+const roundStars = r => SAVE.best[r.id] == null ? 0 : starsFor(SAVE.best[r.id]);
+const bodyStars = () => ROUNDS.slice(0, TOPICS).reduce((n, r) => n + roundStars(r), 0);
+const bossOpen = () => ROUNDS.slice(0, TOPICS).every(r => roundStars(r) > 0);
+let BODYN = 0;
+function bodySvg(n, from) {
+  const id = 'bc' + (++BODYN), rects = (a, b) => PIECES.slice(a, b).map(p => `<rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}"/>`).join('');
+  const col = 'static/images/skeleton_coloured_unlabelled.png';
+  if (from == null || from > n) from = n;
+  return `<svg viewBox="0 0 526 1066" aria-hidden="true"><defs><clipPath id="${id}a">${rects(0, from)}</clipPath><clipPath id="${id}b">${rects(from, n)}</clipPath></defs>`
+    + `<image href="static/images/skeleton_blank.png" width="526" height="1066" opacity=".3"/>`
+    + `<image href="${col}" width="526" height="1066" clip-path="url(#${id}a)"/>`
+    + (n > from ? `<image class="newp" href="${col}" width="526" height="1066" clip-path="url(#${id}b)"/>` : '') + '</svg>';
+}
 
 function startRound(i) {
   const items = ROUNDS[i].build();
@@ -476,7 +522,7 @@ function startRound(i) {
     if (it.t === 'name') { const P = FIG[it.fig].pts; it.opts = shuffle([it.target].concat(pick(Object.keys(P).filter(k => k !== it.target), 3))); }
     if (it.t === 'graph') it.st.v = it.vals.map(() => 0);
   });
-  V = { view: 'round', r: i, items, i: 0, score: 0 };
+  V = { view: 'round', r: i, items, i: 0, score: 0, streak: 0, max: 0 };
   render(); window.scrollTo(0, 0);
 }
 function startDeck(i) {
@@ -501,7 +547,7 @@ function feedback(it, correctText) {
   const st = it.st; if (!st.done) return '';
   const last = V.i === V.items.length - 1;
   const why = it.why ? ' ' + L(it.why) : '';
-  return `<div class="fb ${st.ok ? 'good' : 'bad'}" id="fb"><div><b>${L(st.ok ? UI.right : UI.wrong)}</b>${st.ok ? (it.why ? L(it.why) : '') : L(UI.answer) + '<strong>' + correctText + '</strong>.' + why}</div><button class="btn" data-a="next">${L(last ? UI.finish : UI.next)}</button></div>`;
+  return `<div class="fb ${st.ok ? 'good' : 'bad'}" id="fb"><div><b>${L(st.ok ? UI.right : UI.wrong)}</b>${st.ok ? (it.why ? L(it.why) : '') : L(UI.answer) + '<strong>' + correctText + '</strong>.' + why}${st.ok && V.streak >= 3 ? `<span class="sk">${V.streak} ${L(UI.inrow)}</span>` : ''}</div><button class="btn" data-a="next">${L(last ? UI.finish : UI.next)}</button></div>`;
 }
 function optButtons(it, labels, two) {
   const st = it.st;
@@ -573,19 +619,22 @@ function render() {
   document.getElementById('len').className = LANG ? 'on' : '';
   let h = '';
   if (V.view === 'home') {
+    const bs = bodyStars(), open = bossOpen();
+    h += `<div class="card body"><div class="pic">${bodySvg(bs)}</div><div class="info"><h2>${L(UI.bodyT)}</h2><div class="cnt">${bs} <small>/ ${PIECES.length} ${L(UI.pieces)}</small></div><p class="lead" style="margin:4px 0 0">${L(bs >= PIECES.length ? UI.bodyDone : UI.bodyLead)}</p><div class="key">${FUNC.map(f => `<span><i style="background:var(--${f.c})"></i>${L(f.t)}</span>`).join('')}</div>${SAVE.streak ? `<p class="lead" style="margin:8px 0 0">${L(UI.maxStreak)}: <b style="color:var(--ink)">${SAVE.streak}</b></p>` : ''}</div></div>`;
     h += `<h2>${L(UI.game)}</h2><p class="lead">${L(UI.gameLead)}</p><div class="grid">`;
     ROUNDS.forEach((r, i) => { const b = SAVE.best[r.id];
-      h += `<button class="tile" data-a="round" data-i="${i}"><span class="n">${L(UI.round)} ${i + 1}</span><span class="t">${L(r.title)}</span><span class="m">${stars(b == null ? 0 : starsFor(b))}<span>${b == null ? L(UI.notyet) : L(UI.best) + ': ' + b + '/10'}</span></span></button>`; });
+      if (r.boss && !open) { h += `<button class="tile boss" disabled><span class="n">${L(UI.final)}</span><span class="t">${L(r.title)}</span><span class="m"><span>${L(UI.locked)}</span></span></button>`; return; }
+      h += `<button class="tile${r.boss ? ' boss' : ''}" data-a="round" data-i="${i}"><span class="n">${r.boss ? L(UI.final) : L(UI.round) + ' ' + (i + 1)}</span><span class="t">${L(r.title)}</span><span class="m">${stars(b == null ? 0 : starsFor(b))}<span>${b == null ? L(UI.notyet) : L(UI.best) + ': ' + b + '/10'}</span></span></button>`; });
     h += `</div><h2 style="margin-top:34px">${L(UI.cards)}</h2><p class="lead">${L(UI.cardsLead)}</p><div class="grid">`;
     DECKS.forEach((d, i) => { h += `<button class="tile" data-a="deck" data-i="${i}"><span class="n">${i + 1}</span><span class="t">${L(d.title)}</span><span class="m"><span>${d.cards.length} ${L(UI.cardsN)}</span><span style="color:var(--ok);font-weight:600">${SAVE.decks[d.id] ? L(UI.done) + ' ✓' : ''}</span></span></button>`; });
     h += '</div>';
   } else if (V.view === 'round') {
     const it = V.items[V.i];
-    h += `<div class="top"><button class="back" data-a="home">${L(UI.back)}</button><div class="prog"><i style="width:${(V.i + (it.st.done ? 1 : 0)) * 10}%"></i></div><span class="count">${V.i + 1} / ${V.items.length}</span></div>`;
+    h += `<div class="top"><button class="back" data-a="home">${L(UI.back)}</button><div class="prog"><i style="width:${(V.i + (it.st.done ? 1 : 0)) * 10}%"></i></div>${V.streak >= 3 ? `<span class="streak">×${V.streak}</span>` : ''}<span class="count">${V.i + 1} / ${V.items.length}</span></div>`;
     h += `<div class="card">${renderItem(it)}</div>`;
   } else if (V.view === 'result') {
     const n = starsFor(V.score);
-    h += `<div class="card result"><div class="n" style="color:var(--teal);font-weight:600">${L(UI.round)} ${V.r + 1}: ${L(ROUNDS[V.r].title)}</div><div style="margin-top:14px">${stars(n, true)}</div><div class="big">${V.score} / 10</div><p>${L(UI['r' + n])}</p><div class="row center"><button class="btn" data-a="round" data-i="${V.r}">${L(UI.again)}</button><button class="btn ghost" data-a="deck" data-i="${V.r}">${L(UI.cards)}</button><button class="btn ghost" data-a="home">${L(UI.home)}</button></div></div>`;
+    h += `<div class="card result"><div class="n" style="color:var(--teal);font-weight:600">${ROUNDS[V.r].boss ? L(UI.final) : L(UI.round) + ' ' + (V.r + 1)}: ${L(ROUNDS[V.r].title)}</div><div style="margin-top:14px">${stars(n, true)}</div><div class="big">${V.score} / 10</div><p>${L(UI['r' + n])}</p><div class="extra"><span>${L(UI.maxStreak)}: ${V.max}</span>${V.gain ? `<div class="pic">${bodySvg(V.body, V.body - V.gain)}</div><span>+${V.gain} ${L(V.gain === 1 ? UI.new1 : UI.newN)}</span>` : ''}</div><div class="row center"><button class="btn" data-a="round" data-i="${V.r}">${L(UI.again)}</button>${ROUNDS[V.r].boss ? '' : `<button class="btn ghost" data-a="deck" data-i="${V.r}">${L(UI.cards)}</button>`}<button class="btn ghost" data-a="home">${L(UI.home)}</button></div></div>`;
   } else if (V.view === 'deck') {
     const d = DECKS[V.d], total = d.cards.length, left = V.queue.length;
     h += `<div class="top"><button class="back" data-a="home">${L(UI.back)}</button><div class="prog"><i style="width:${(total - left) / total * 100}%"></i></div><span class="count">${left} ${L(UI.left)}</span></div>`;
@@ -604,7 +653,7 @@ function render() {
 
 /* ---------- events ---------- */
 function settle(it, ok) {
-  it.st.done = true; it.st.ok = ok; if (ok) V.score++;
+  it.st.done = true; it.st.ok = ok; if (ok) { V.score++; V.streak++; V.max = Math.max(V.max, V.streak); } else V.streak = 0;
   render();
   const fb = document.getElementById('fb'); if (fb) fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
@@ -634,7 +683,7 @@ document.addEventListener('click', e => {
   else if (a === 'gcheck') settle(it, it.st.v.every((v, k) => v === it.vals[k]));
   else if (a === 'next') {
     if (V.i < V.items.length - 1) { V.i++; render(); window.scrollTo(0, 0); const el = document.getElementById('num'); if (el) el.focus(); }
-    else { const id = ROUNDS[V.r].id; if (SAVE.best[id] == null || V.score > SAVE.best[id]) { SAVE.best[id] = V.score; persist(); } V.view = 'result'; render(); window.scrollTo(0, 0); }
+    else { const id = ROUNDS[V.r].id, before = bodyStars(); if (SAVE.best[id] == null || V.score > SAVE.best[id]) SAVE.best[id] = V.score; if (V.max > (SAVE.streak || 0)) SAVE.streak = V.max; persist(); V.body = bodyStars(); V.gain = V.body - before; V.view = 'result'; render(); window.scrollTo(0, 0); }
   }
   else if (a === 'flip') { V.flipped = !V.flipped; render(); }
   else if (a === 'cgot' || a === 'cagain') {
